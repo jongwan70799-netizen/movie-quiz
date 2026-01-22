@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>초성 영화 퀴즈</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif; background:#f2f2f2; margin:0; }
+    .container { max-width:480px; margin:0 auto; padding:20px; background:#fff; min-height:100vh; }
+    h1, h2 { text-align:center; }
+    .initials { font-size:36px; text-align:center; margin:30px 0; letter-spacing:5px; }
+    input { width:100%; padding:12px; font-size:16px; box-sizing:border-box; }
+    button { width:100%; padding:14px; font-size:16px; margin-top:15px; border:none; border-radius:6px; background:#222; color:#fff; }
+    .progress { text-align:center; margin-top:10px; color:#666; }
+    .result { text-align:center; margin-top:40px; }
+    .share { background:#fee500; color:#000; font-weight:bold; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>🎬 초성 영화 퀴즈</h1>
+
+  <div id="start">
+    <p style="text-align:center">총 30문제!<br>초성만 보고 영화 제목을 맞혀보세요</p>
+    <button onclick="startGame()">게임 시작</button>
+  </div>
+
+  <div id="quiz" style="display:none;">
+    <div class="initials" id="initials"></div>
+    <input id="answer" placeholder="영화 제목 입력" />
+    <button onclick="submitAnswer()">다음</button>
+    <div class="progress" id="progress"></div>
+  </div>
+
+  <div id="result" class="result" style="display:none;">
+    <h2>결과</h2>
+    <p id="scoreText"></p>
+    <button class="share" onclick="shareKakao()">카톡으로 공유</button>
+  </div>
+</div>
+
+<script>
+const movies = [
+  {t:'기생충', i:'ㄱㅅㅊ'}, {t:'타이타닉', i:'ㅌㅇㅌㄴ'}, {t:'인터스텔라', i:'ㅇㅌㅅㅌㄹ'},
+  {t:'라라랜드', i:'ㄹㄹㄹㄷ'}, {t:'어벤져스', i:'ㅇㅂㅈㅅ'}, {t:'올드보이', i:'ㅇㄷㅂㅇ'},
+  {t:'범죄와의 전쟁', i:'ㅂㅈㅇㅇ ㅈㅈ'}, {t:'신세계', i:'ㅅㅅㄱ'}, {t:'암살', i:'ㅇㅅ'},
+  {t:'택시운전사', i:'ㅌㅅㅇㅈㅅ'}, {t:'극한직업', i:'ㄱㅎㅈㅇ'}, {t:'도둑들', i:'ㄷㄷㄷ'},
+  {t:'명량', i:'ㅁㄹ'}, {t:'부산행', i:'ㅂㅅㅎ'}, {t:'국제시장', i:'ㄱㅈㅅㅈ'},
+  {t:'베테랑', i:'ㅂㅌㄹ'}, {t:'신과함께', i:'ㅅㄱㅎㄲ'}, {t:'헤어질 결심', i:'ㅎㅇㅈ ㄱㅅ'},
+  {t:'아바타', i:'ㅇㅂㅌ'}, {t:'조커', i:'ㅈㅋ'}, {t:'인셉션', i:'ㅇㅅㅅ'},
+  {t:'매드맥스', i:'ㅁㄷㅁㅅ'}, {t:'포레스트 검프', i:'ㅍㄹㅅㅌ ㄱㅍ'},
+  {t:'노인을 위한 나라는 없다', i:'ㄴㅇㅇ ㅇㅎ ㄴㄹㅇ ㅇㄷ'},
+  {t:'월터의 상상은 현실이 된다', i:'ㅇㅌㅇ ㅅㅅㅇ ㅎㅅㅇ ㄷㄴ'},
+  {t:'그랜드 부다페스트 호텔', i:'ㄱㄹㄷ ㅂㄷㅍㅅㅌ ㅎㅌ'},
+  {t:'다크나이트', i:'ㄷㅋㄴㅇㅌ'}, {t:'이터널 선샤인', i:'ㅇㅌㄴ ㅅㅅㅇ'},
+  {t:'반지의 제왕', i:'ㅂㅈㅇ ㅈㅇ'}
+];
+
+let shuffled = [];
+let index = 0;
+let score = 0;
+
+function startGame() {
+  shuffled = [...movies].sort(() => Math.random() - 0.5).slice(0, 30);
+  index = 0; score = 0;
+  document.getElementById('start').style.display = 'none';
+  document.getElementById('quiz').style.display = 'block';
+  showQuiz();
+}
+
+function showQuiz() {
+  document.getElementById('initials').innerText = shuffled[index].i;
+  document.getElementById('answer').value = '';
+  document.getElementById('progress').innerText = `${index+1} / 30`;
+}
+
+function submitAnswer() {
+  const user = document.getElementById('answer').value.trim();
+  if (user === shuffled[index].t) score++;
+  index++;
+  if (index >= 30) finishGame();
+  else showQuiz();
+}
+
+function finishGame() {
+  document.getElementById('quiz').style.display = 'none';
+  document.getElementById('result').style.display = 'block';
+  document.getElementById('scoreText').innerText = `당신의 점수는 ${score} / 30점 입니다!`;
+}
+
+function shareKakao() {
+  const text = `🎬 초성 영화 퀴즈 결과!\n점수: ${score} / 30점\n\n너도 도전해봐 👇\n${location.href}`;
+  if (navigator.share) {
+    navigator.share({ text });
+  } else {
+    alert('복사되었습니다!');
+    navigator.clipboard.writeText(text);
+  }
+}
+</script>
+</body>
+</html>
+
+
